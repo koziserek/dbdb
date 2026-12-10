@@ -2,7 +2,7 @@
 
 > dbdb is an ETL and data migration tool. It reads files and databases, runs jobs that filter, join and reshape rows, checks the result, and writes files or loads database tables. It has a desktop app for people, and a command line (`dbdb-cli`) and an MCP server (`dbdb-cli mcp`) that need no screen. It is proprietary shareware: free for individuals and smaller organisations, paid for larger ones.
 
-A project is one JSON file. `dbdb-cli guide` prints everything needed to build one, and the program carries that guide, so it matches the version that runs. dbdb runs on the machine it is started on, with no account and no server.
+A project is one JSON file, `<name>.dbdb`. `dbdb-cli guide` prints everything needed to build one, and the program carries that guide, so it matches the version that runs. dbdb runs on the machine it is started on, with no account and no server.
 
 The licence counts some AI agents among an organisation's people, and lets their use be paid for per agent and day. The first two links below say how.
 

@@ -12,8 +12,8 @@ nothing to build or to change here.
 
 dbdb is an ETL and data migration tool. It reads files and databases,
 runs jobs that filter, join and reshape rows, checks the result, and
-writes files or loads database tables. A project is one JSON file that
-names the sources and holds the jobs.
+writes files or loads database tables. A project is one JSON file, `<name>.dbdb`,
+that names the sources and holds the jobs.
 
 It is one download with nothing else to install. It runs on the machine
 it is started on, with no account and no server, and sends nothing
@@ -25,7 +25,7 @@ Two of dbdb's four shapes need no screen:
 
 - **`dbdb-cli`**, the command line. It lists and previews sources, changes
   a project with JSON commands, checks a project, and runs jobs.
-- **The MCP server**, `dbdb-cli mcp --project project.json`, which offers
+- **The MCP server**, `dbdb-cli mcp --project project.dbdb`, which offers
   the same as tools over the Model Context Protocol on standard input and
   output. With `--read-only` it leaves out the tools that change files,
   and jobs only run as dry runs.
@@ -46,10 +46,10 @@ The commands an agent uses most:
 dbdb-cli guide                                   # how to build a project
 dbdb-cli list Inputs/master.xlsx                 # sheets, or the tables of a database
 dbdb-cli preview Inputs/stock.csv --limit 5      # the first rows, with column names and types
-dbdb-cli apply project.json --quiet @commands.json   # change the project; a list is all or nothing
-dbdb-cli validate project.json                   # check the file, read every source, dry run every job
-dbdb-cli run-job project.json "Export parts" --dry-run   # the whole run, nothing written
-dbdb-cli run-job project.json "Export parts"
+dbdb-cli apply project.dbdb --quiet @commands.json   # change the project; a list is all or nothing
+dbdb-cli validate project.dbdb                   # check the file, read every source, dry run every job
+dbdb-cli run-job project.dbdb "Export parts" --dry-run   # the whole run, nothing written
+dbdb-cli run-job project.dbdb "Export parts"
 dbdb-cli licences                                # the licence, as the program carries it
 ```
 

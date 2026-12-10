@@ -131,7 +131,7 @@ cd dbdb-*-linux-x86_64
 The programs run on other distributions too, also older ones (glibc 2.31
 and newer). A Wayland desktop such as GNOME or KDE shows the app's icon only
 once it has a menu entry; the archive brings a script that adds one for your
-user:
+user, and makes dbdb what opens a project file (`.dbdb`):
 
 ```sh
 ./install-desktop.sh            # run again after moving the folder
