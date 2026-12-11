@@ -79,7 +79,8 @@ nix run github:koziserek/dbdb#cli -- --help
 - **Writes:** fixed-width files, CSV, JSON, Excel, Parquet, HTML and
   SQLite files, and PostgreSQL, SQL Server and SQLite tables.
 - **Steps of a job:** filter, sort, remove duplicates, join, append,
-  aggregate, map columns with expressions, and run other jobs.
+  aggregate, pivot, unpivot, split a row into several, map columns with
+  expressions, and run other jobs.
 - **Checks:** duplicate keys, missing mandatory values, values too long
   for their column, formats that do not match, and fields that must or
   must not be filled depending on another field.

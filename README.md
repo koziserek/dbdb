@@ -46,8 +46,8 @@ dbdb comes in four shapes that share one engine and one project file:
   orders without writing a query. Joins are suggested from matching values
   and from declared relations.
 - **Runs jobs you design.** A job is a canvas of steps joined by wires:
-  filter, sort, remove duplicates, join, append, aggregate, map columns with
-  expressions, read and write whole files, ask a model for rows, and run
+  filter, sort, remove duplicates, join, append, aggregate, pivot and
+  unpivot, split a row into several, map columns with expressions, read and write whole files, ask a model for rows, and run
   other jobs. Every step shows its row count and its rows, so you see what
   each step did to the data. Jobs larger than memory spill to disk.
 - **Checks before it writes.** Duplicate keys, missing mandatory values,
