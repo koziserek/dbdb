@@ -7,7 +7,7 @@
 #   nix profile install github:koziserek/dbdb        keep both installed
 #
 # Add /v<version> for one particular release:
-#   nix run github:koziserek/dbdb/v0.58.0
+#   nix run github:koziserek/dbdb/v0.59.0
 #
 # In a NixOS or home-manager configuration, take `packages.<system>.default`
 # of this flake, or add `overlays.default` and use `pkgs.dbdb`. dbdb is not
@@ -22,11 +22,11 @@
 
   outputs = { self, nixpkgs }:
     let
-      version = "0.58.0";
+      version = "0.59.0";
       # The archive of each system, and its SHA-256 as in SHA256SUMS.
       archives = {
-        x86_64-linux = { name = "linux-x86_64"; sha256 = "43bf0858e5ed2212ddfee59e62c060dd5256f715a9e23a5b0557aae45c03be69"; };
-        aarch64-darwin = { name = "macos-arm64"; sha256 = "a6b78c0364997f317b7ca2e271c0b13494206af830c0a1bfa905f0229c9ca04f"; };
+        x86_64-linux = { name = "linux-x86_64"; sha256 = "36656079b9ca700a00bd69264d21b774ec8b1ebf69f2a24a403a6b45ea5e9fe6"; };
+        aarch64-darwin = { name = "macos-arm64"; sha256 = "508c11a481c33fe3980402a15b6cbfee71810fb5c7a25cd21c73d9304b9f1681"; };
       };
       systems = builtins.attrNames archives;
 
