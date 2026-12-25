@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit logs · dbdb</title>
+<meta name="description" content="What a database's audit log says happened between two moments.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1f21;--muted:#62666d;--line:#dcd9d2;--code:#f0eee8;--accent:#a8401a;--head:#f3f1eb}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e4e2dd;--muted:#9a9ea6;--line:#33373d;--code:#22252a;--accent:#f0935f;--head:#1e2125}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 4rem}
+h1,h2,h3{line-height:1.25;text-wrap:balance}
+h1{font-size:2.1rem;margin:0 0 .4rem}
+h2{font-size:1.5rem;margin:2.8rem 0 .8rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:2rem 0 .5rem}
+p.lede{color:var(--muted);font-size:1.1rem;margin:0 0 .3rem}
+p.date{color:var(--muted);font-size:.9rem;margin:0 0 2rem}
+a{color:var(--accent);text-underline-offset:2px}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
+figure{margin:1.6rem 0}
+@media (min-width:52rem){figure.wide{width:min(72rem,calc(100vw - 2rem));margin-left:50%;transform:translateX(-50%)}}
+figcaption{color:var(--muted);font-size:.88rem;margin-top:.45rem;text-align:center}
+code{font:0.88em/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.1em .3em;border-radius:4px}
+p code,li code{overflow-wrap:anywhere}
+pre{background:var(--code);padding:.9rem 1rem;border-radius:6px;overflow-x:auto}
+pre code{background:none;padding:0;font-size:.84rem}
+.table{overflow-x:auto;margin:1.2rem 0}
+table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .7rem;border-bottom:1px solid var(--line)}
+th{background:var(--head);font-weight:600;white-space:nowrap}
+td:first-child{white-space:nowrap}
+table.wrap td:first-child{white-space:normal;overflow-wrap:anywhere}
+li{margin:.3rem 0}
+td img{width:9.5rem;height:3.6rem;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}
+td:nth-child(2){white-space:nowrap}
+figure.scroll{overflow-x:auto}
+figure.scroll img{min-width:46rem}
+small{display:block;color:var(--muted);font-size:.82rem;line-height:1.5}
+</style>
+<style>
+nav.site{max-width:46rem;margin:0 auto;padding:1rem 1rem 0;display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-size:.95rem}
+nav.site a{text-decoration:none}
+nav.site a:first-child{font-weight:700;margin-right:auto}
+td:first-child,td:nth-child(2){white-space:normal}
+dl.pages dt{margin-top:1rem;font-weight:600}
+dl.pages dd{margin:.15rem 0 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav class="site"><a href="../">dbdb</a><a href="../docs/">Documentation</a><a href="../flatpak.html">Flatpak</a><a href="https://github.com/koziserek/dbdb/releases">Download</a><a href="https://github.com/koziserek/dbdb/issues">Issues</a></nav>
+<main>
+<h1>Audit logs</h1>
+<p class="lede">What a database's audit log says happened between two moments.</p>
+<p>An audit log is what a database server writes down about what was done to it: who ran which statement against which table, and when. dbdb reads such a log and answers one question: what happened between two moments?</p>
+<p>It shows the tables that were read, written to or changed in that time, by whom, in which transactions, and how the work was spread over the time. The log is a file that is only read. Nothing is asked of the server.</p>
+<p>The first kind of log dbdb reads is PostgreSQL's with <a href="https://www.pgaudit.org">pgAudit</a> in it. Every kind of log is turned into the same events before anything is counted, so another kind (another database's audit, a program's own audit table) is one more reader and the rest stays as it is.</p>
+<h2 id="what-the-server-has-to-write">What the server has to write</h2>
+<p>pgAudit is an extension an administrator of the server sets up: it is named in <code>shared_preload_libraries</code>, which needs a restart, and <code>pgaudit.log</code> says which classes of statement are logged. dbdb needs the server's log in one of two forms, which carry the time, the user, the database, the session and the transaction in fields of their own:</p>
+<ul>
+<li>CSV, with <code>log_destination = 'csvlog'</code></li>
+<li>JSON, with <code>log_destination = 'jsonlog'</code> (PostgreSQL 15 and later)</li>
+</ul>
+<p>The plain text log is not read: what stands before a line there depends on <code>log_line_prefix</code>, and the user and the database may be missing.</p>
+<p>How much dbdb can say depends on three settings of pgAudit:</p>
+<div class="table">
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pgaudit.log_relation = on</code></td>
+<td>An entry for each table a statement touches. Without it a statement names no table, and the tables cannot be counted.</td>
+</tr>
+<tr>
+<td><code>pgaudit.log_rows = on</code></td>
+<td>How many rows a statement read or changed.</td>
+</tr>
+<tr>
+<td><code>pgaudit.log_parameter = on</code></td>
+<td>The values a prepared statement was run with.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The object of a change to a table's structure (<code>CREATE TABLE</code>, <code>DROP TABLE</code>) is named only in a database where <code>CREATE EXTENSION pgaudit</code> was run.</p>
+<h2 id="what-a-log-cannot-tell">What a log cannot tell</h2>
+<ul>
+<li><strong>No values before and after.</strong> pgAudit logs the statement, not the rows. <code>update customer set name='Bob' where id=2</code> is there with a count of 1; what the name was before is not. To see what changed in the rows, compare a snapshot from before with the table after (<a href="compare.html">compare.md</a>).</li>
+<li><strong>A statement that was undone is logged too.</strong> The Transactions list marks a transaction whose <code>ROLLBACK</code> is in the log. <code>COMMIT</code> and <code>ROLLBACK</code> are logged only when the class <code>misc</code> is; without it, how a transaction ended is not known.</li>
+<li><strong>It is written as well as the server can.</strong> A crash or a full disk can lose the last entries.</li>
+<li><strong>Superusers</strong> can switch the logging off for themselves, so a log does not prove what a superuser did not do.</li>
+<li><strong>Renamed tables</strong> are logged under the new name.</li>
+</ul>
+<h2 id="the-times">The times</h2>
+<p>A log writes its times in the zone the server is set to (<code>log_timezone</code>), and often names it only by letters such as <code>CET</code>. dbdb keeps the times as they are written and shows the letters beside them. The first and the last moment you ask for are in the same times. Nothing is moved to another zone.</p>
+<p>A moment is a day, <code>2026-11-29</code>, which is its first moment, or a day and a time: <code>2026-11-29 07:54</code>, <code>2026-11-29 07:54:30</code>, <code>2026-11-29 07:54:30.250</code>.</p>
+<h2 id="in-the-app">In the app</h2>
+<p>Switch any pane to Audit log (🔍). Name the log file, and a first and a last moment or neither, and press Read.</p>
+<ul>
+<li><strong>The timeline</strong> has a bar for each stretch of the time, as high as its statements are many, in the colours of what they did. Drag over it to look at that stretch alone; Whole log goes back.</li>
+<li><strong>Tables</strong> lists each table with how many statements read it, wrote to it and changed its structure, the rows they counted, who ran them, and the first and last time. A click on a table lists its statements. Other objects adds the indexes, constraints and triggers that a change of structure touched.</li>
+<li><strong>Statements</strong> lists every entry in the log's order. Find narrows it to a table, a person or a text. Point at a statement to read all of it, with the values it was run with.</li>
+<li><strong>Transactions</strong> lists each with how long it took, how many statements it had, whether it changed anything, and how it ended.</li>
+<li><strong>People</strong> counts each user's statements by class.</li>
+</ul>
+<p><strong>Light the Graph</strong> is on at first: every Graph pane then fills the header of each table the log touched, in one colour for a table that was only read, one for a table that was written to, and one for a table that was made, changed or dropped. A table is found by its name, with or without its schema. With a key file's tables in the Graph, the lines between the coloured tables show which of them belong together.</p>
+<p>A large log is read from its beginning to its end and not held whole: only the entries inside the window are kept, and at most 200,000 of them. The pane says how many were left out, so make the window shorter to see them.</p>
+<p>A page in a browser reads a log file you hand it the same way.</p>
+<h2 id="from-the-command-line">From the command line</h2>
+<pre class="sh"><code>dbdb-cli audit postgresql.csv
+dbdb-cli audit postgresql.csv --from &quot;2026-11-29 07:54:54&quot; --to &quot;2026-11-29 07:55&quot;
+dbdb-cli audit postgresql.csv --statements     # every entry, too
+dbdb-cli audit postgresql.csv --json           # the summary and every entry as JSON</code></pre>
+<pre class="text"><code>37 audit entries read (pgAudit in a PostgreSQL CSV log).
+From 2026-11-29 07:54:54.025 to 2026-11-29 07:54:55.306 CET: 25 statements.
+Read 5, Write 5, Structure 7, Roles 3, Other 5
+
+Objects
+  table public.customer: read 3 (3 rows), written 2 (3 rows), changed 1; by ann, bob
+  table public.orders: read 1 (1 rows), written 2 (2 rows), changed 2; by ann
+  ...
+
+Transactions with a logged end
+  2026-11-29 07:54:54.082 ann in shop: 4 statements, committed
+  2026-11-29 07:54:55.287 ann in shop: 1 statement, rolled back</code></pre>
+<p><code>samples/pgaudit.csv</code> and <code>samples/pgaudit.json</code> are one small log in both forms, to try it with.</p>
+<p>An assistant has the same as the tool <code>read_audit_log</code>.</p>
+</main>
+</body>
+</html>
